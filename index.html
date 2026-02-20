@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Story Loading Animation</title>
+  <style>
+    :root {
+      --bg: #0e1118;
+      --warm: #ffd9a1;
+      --accent: #54a8ff;
+      --ok: #44d18d;
+      --ui: rgba(255,255,255,0.18);
+      --glass: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: radial-gradient(120% 120% at 50% 0%, #1b2130, #0d1118 65%); color: #fff; font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { display: grid; place-items: center; }
+
+    .stage {
+      width: min(96vw, 1300px);
+      aspect-ratio: 16 / 9;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      background: #111;
+      box-shadow: 0 40px 100px rgba(0,0,0,.55), inset 0 0 120px rgba(255,255,255,0.05);
+      transform: perspective(1200px) rotateX(2deg);
+    }
+
+    .scene {
+      position: absolute; inset: 0;
+      opacity: 0;
+      transform: scale(1.02);
+      filter: blur(2px);
+      animation: sceneCycle 40s infinite cubic-bezier(.4,0,.2,1);
+    }
+    .scene::before {
+      content:""; position:absolute; inset:0;
+      background: radial-gradient(80% 60% at 50% 10%, rgba(255, 240, 210, .18), transparent 70%);
+      pointer-events:none;
+    }
+
+    @keyframes sceneCycle {
+      0%, 12% { opacity: 1; transform: scale(1); filter: blur(0); }
+      14%, 100% { opacity: 0; transform: scale(1.03); filter: blur(2px); }
+    }
+
+    .s1 { animation-delay: 0s; background:
+      linear-gradient(180deg, #89b7ff 0%, #e4f2ff 28%, #d6b28b 29%, #b99069 100%);
+    }
+    .s2 { animation-delay: -5s; background: linear-gradient(180deg, #96b3d4, #5f6f8f 40%, #3d465f); }
+    .s3 { animation-delay: -10s; background: linear-gradient(180deg, #8ec0ff, #6ea3ed 35%, #4d6f9f); }
+    .s4 { animation-delay: -18s; background: linear-gradient(180deg, #f7deb9, #eac08b 45%, #b88f67); }
+    .s5 { animation-delay: -23s; background: linear-gradient(180deg, #f5dbb1, #f1c990 40%, #c69a71); }
+    .s6 { animation-delay: -28s; background: linear-gradient(180deg, #f9e4c2, #f4cf9e 40%, #cca17b); }
+    .s7 { animation-delay: -35s; background: linear-gradient(180deg, #122038, #0e1728 45%, #0a111e); }
+
+    /* shared objects */
+    .city, .room, .ui, .person, .phone, .vehicle, .logoWrap { position:absolute; }
+
+    /* Scene 1: city dive -> phone morph */
+    .city {
+      inset:0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 8%, transparent 8% 12%),
+        repeating-linear-gradient(180deg, rgba(255,255,255,.06) 0 6%, transparent 6% 12%);
+      filter: saturate(1.15);
+      transform-origin:50% 10%;
+      animation: cityDive 40s infinite;
+    }
+    @keyframes cityDive {
+      0% { transform: scale(1.3) translateY(-8%); }
+      6% { transform: scale(1.0) translateY(4%); }
+      10% { transform: scale(1.8) translateY(35%); opacity:.3; }
+      100% { transform: scale(1.8) translateY(35%); opacity:.3; }
+    }
+
+    .kitchen {
+      position:absolute; inset: 34% 8% 8% 8%;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(0,0,0,.2));
+      box-shadow: inset 0 -80px 100px rgba(0,0,0,.2);
+    }
+    .sink { position:absolute; left:15%; top:54%; width:30%; height:26%; border:2px solid rgba(255,255,255,.45); border-top:none; border-radius: 0 0 14px 14px; }
+    .drip {
+      position:absolute; left:27%; top:60%; width:8px; height:8px; border-radius:50%;
+      background:#8fd4ff; box-shadow: 0 80px 0 2px rgba(143,212,255,.45);
+      animation: drip 1s infinite ease-in;
+    }
+    @keyframes drip { 0%{ transform:translateY(0) scale(.8);} 85%{ transform:translateY(52px) scale(1);} 100%{transform:translateY(58px) scale(.2); opacity:0;} }
+
+    .person.customer { right:18%; top:38%; width:110px; height:220px; }
+    .person.tech { left:16%; top:30%; width:120px; height:240px; }
+    .head { position:absolute; top:0; left:35%; width:36%; height:18%; border-radius:50%; background:#f5cfac; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
+    .torso { position:absolute; top:17%; left:23%; width:55%; height:45%; border-radius:20px; background:#5d8ec7; }
+    .legs { position:absolute; top:58%; left:24%; width:52%; height:40%; border-radius:16px; background:linear-gradient(180deg,#44566e,#314257); }
+    .arm { position:absolute; width:34%; height:12%; border-radius:16px; background:#f1c5a0; top:30%; }
+    .arm.left { left:2%; transform: rotate(16deg); }
+    .arm.right { right:0; transform: rotate(-22deg); }
+
+    .phone {
+      width:90px; height:170px; border-radius:20px;
+      background: linear-gradient(180deg,#1a2536,#101722);
+      border:2px solid rgba(255,255,255,.2);
+      box-shadow: 0 15px 30px rgba(0,0,0,.35), 0 0 40px rgba(84,168,255,.25);
+      overflow:hidden;
+    }
+    .phone .screen { position:absolute; inset:10px; border-radius:14px; background: linear-gradient(180deg,#d8ecff,#f0f7ff); color:#183252; padding:10px; font-size:12px; }
+    .pulse { height:10px; border-radius:6px; background:linear-gradient(90deg,var(--accent),#8bd0ff); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%{ width:20%; } 60%{ width:95%; } 100%{ width:95%; opacity:.5;} }
+
+    .s1 .phone { right:23%; top:46%; transform: rotate(-10deg); animation: phoneMorph 40s infinite; }
+    @keyframes phoneMorph {
+      0%,7% { transform: scale(.5) rotate(-16deg); opacity:0; }
+      9%,12% { transform: scale(1) rotate(-10deg); opacity:1; }
+      100% { transform: scale(1) rotate(-10deg); opacity:1; }
+    }
+
+    /* Scene 2 workshop */
+    .bench { position:absolute; bottom:12%; left:8%; right:8%; height:22%; background: rgba(20,30,50,.45); border:1px solid rgba(255,255,255,.2); border-radius:18px; }
+    .s2 .person.tech .torso { background:#5075a6; }
+    .bag { position:absolute; left:38%; top:63%; width:110px; height:68px; border-radius:14px; background:#6b4e39; box-shadow: inset 0 -8px 0 rgba(0,0,0,.2); animation:liftBag 40s infinite; }
+    @keyframes liftBag { 0%,26%{transform:translateY(0)} 28%,30%{transform:translateY(-18px) rotate(-4deg)} 100%{transform:translateY(-18px) rotate(-4deg)} }
+    .s2 .phone { left:50%; top:38%; transform:translateX(-50%); }
+
+    /* Scene 3 driving */
+    .road { position:absolute; left:0; right:0; bottom:0; height:34%; background:linear-gradient(180deg,#374a66,#1b2535); }
+    .lane { position:absolute; left:0; right:0; top:40%; height:4px; background: repeating-linear-gradient(90deg,#fff 0 50px, transparent 50px 90px); animation:drive 1.2s linear infinite; }
+    @keyframes drive { from{background-position:0 0;} to{background-position:-140px 0;} }
+    .vehicle { width:290px; height:110px; left:30%; bottom:20%; }
+    .carBody { position:absolute; inset:26% 0 0; border-radius:28px 40px 24px 24px; background: linear-gradient(180deg,#62b6ff,#2f6ea8); box-shadow:0 18px 25px rgba(0,0,0,.35); }
+    .carTop { position:absolute; left:24%; right:26%; top:16%; height:38%; border-radius:22px 30px 8px 8px; background: rgba(210,240,255,.85); }
+    .wheel { position:absolute; bottom:-4px; width:56px; height:56px; border-radius:50%; background: radial-gradient(circle,#98a8bb 18%, #2b313b 20% 62%, #121821 63%); animation:spin .7s linear infinite; }
+    .wheel.w1 { left:44px; } .wheel.w2 { right:40px; }
+    @keyframes spin { to{ transform: rotate(360deg);} }
+
+    .spinnerMatch { position:absolute; right:8%; top:12%; width:64px; height:64px; border-radius:50%; border:8px solid rgba(255,255,255,.2); border-top-color:#7ec4ff; animation:spin .8s linear infinite; opacity:.9; }
+
+    /* Scene 4/5/6 apartment */
+    .room {
+      inset:12% 7% 8%; border-radius:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(80,42,0,.22));
+      border:1px solid rgba(255,255,255,.2);
+      box-shadow: inset 0 -60px 80px rgba(0,0,0,.15);
+    }
+    .door { position:absolute; right:8%; top:20%; width:22%; height:62%; border-radius:14px; background: linear-gradient(180deg,#dbbc93,#b88a60); }
+    .door.open { transform-origin:left center; animation:openDoor 40s infinite; }
+    @keyframes openDoor { 0%,58%{transform:perspective(500px) rotateY(0)} 61%,65%{transform:perspective(500px) rotateY(-64deg)} 100%{transform:perspective(500px) rotateY(-64deg)} }
+
+    .notify { position:absolute; right:12%; top:10%; padding:12px 14px; border-radius:14px; background:rgba(20,33,52,.82); border:1px solid rgba(255,255,255,.3); animation:popIn 40s infinite; }
+    @keyframes popIn { 0%,45%{opacity:0; transform:translateY(-16px) scale(.9)} 47%,57%{opacity:1; transform:translateY(0) scale(1)} 100%{opacity:1;} }
+
+    .pipe { position:absolute; left:18%; top:56%; width:26%; height:10px; border-radius:7px; background:#a7b3c2; }
+    .wrench { position:absolute; left:24%; top:50%; width:80px; height:18px; border-radius:10px; background:linear-gradient(90deg,#e7eef7,#9ca9bb); transform-origin:10% 50%; animation:tighten 40s infinite; }
+    @keyframes tighten { 0%,74%{transform:rotate(0)} 76%,84%{transform:rotate(24deg)} 86%,100%{transform:rotate(0)} }
+
+    .thumb { position:absolute; right:26%; top:46%; width:30px; height:44px; border-radius:16px; background:#f2caa4; transform:rotate(-10deg); animation:thumb 40s infinite; }
+    @keyframes thumb { 0%,83%{opacity:0; transform: translateY(15px) rotate(4deg)} 86%,100%{opacity:1; transform:translateY(0) rotate(-10deg)} }
+
+    /* scene 7 brand */
+    .logoWrap { inset:0; display:grid; place-items:center; }
+    .logo {
+      width:min(62%, 540px); aspect-ratio: 3.2 / 1;
+      border-radius:24px;
+      background: linear-gradient(140deg, rgba(84,168,255,.2), rgba(68,209,141,.2));
+      border:1px solid rgba(255,255,255,.25);
+      display:grid; place-items:center;
+      box-shadow: 0 30px 70px rgba(0,0,0,.4);
+      text-align:center;
+      backdrop-filter: blur(6px);
+    }
+    .ring { width:52px; height:52px; border-radius:50%; border:5px solid rgba(255,255,255,.25); border-top-color:#87d2ff; animation:spin 1.2s linear infinite; margin: 0 auto 10px; }
+    .tag { opacity:.86; font-size: 1.1rem; letter-spacing:.02em; }
+    .brand { font-size:2rem; font-weight:700; margin:2px 0 8px; }
+
+    .grain { position:absolute; inset:0; pointer-events:none; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size: 3px 3px; mix-blend-mode: soft-light; opacity:.25; }
+  </style>
+</head>
+<body>
+  <div class="stage" aria-label="40-second cinematic service story loading animation">
+    <section class="scene s1">
+      <div class="city"></div>
+      <div class="kitchen">
+        <div class="sink"></div>
+        <div class="drip"></div>
+      </div>
+      <div class="person customer">
+        <div class="head"></div><div class="torso"></div><div class="legs"></div>
+        <div class="arm left"></div><div class="arm right"></div>
+      </div>
+      <div class="phone">
+        <div class="screen">
+          <strong>Request Service</strong>
+          <div style="height:10px"></div>
+          <div class="pulse"></div>
+          <div style="margin-top:8px; font-size:11px">Finding technician…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene s2">
+      <div class="bench"></div>
+      <div class="person tech">
+        <div class="head"></div><div class="torso"></div><div class="legs"></div>
+        <div class="arm left"></div><div class="arm right"></div>
+      </div>
+      <div class="phone">
+        <div class="screen"><strong>New Job</strong><br/>Water Leak Repair<br/><br/><span style="background:#44d18d;color:#fff;padding:3px 8px;border-radius:8px">Accepted</span></div>
+      </div>
+      <div class="bag"></div>
+    </section>
+
+    <section class="scene s3">
+      <div class="road"><div class="lane"></div></div>
+      <div class="vehicle">
+        <div class="carTop"></div><div class="carBody"></div>
+        <div class="wheel w1"></div><div class="wheel w2"></div>
+      </div>
+      <div class="spinnerMatch"></div>
+    </section>
+
+    <section class="scene s4">
+      <div class="room"></div>
+      <div class="person customer" style="right:26%; top:34%;">
+        <div class="head"></div><div class="torso" style="background:#a7846a"></div><div class="legs"></div>
+      </div>
+      <div class="notify">Technician has arrived</div>
+    </section>
+
+    <section class="scene s5">
+      <div class="room"></div>
+      <div class="door open"></div>
+      <div class="person customer" style="right:34%; top:36%; transform:scale(.93)">
+        <div class="head"></div><div class="torso" style="background:#a7846a"></div><div class="legs"></div>
+      </div>
+      <div class="person tech" style="left:64%; top:34%; transform:scale(.87)">
+        <div class="head"></div><div class="torso"></div><div class="legs"></div>
+      </div>
+    </section>
+
+    <section class="scene s6">
+      <div class="room"></div>
+      <div class="pipe"></div>
+      <div class="wrench"></div>
+      <div class="drip" style="left:30%; top:57%; animation-duration: 1.4s"></div>
+      <div class="thumb"></div>
+      <div class="person tech" style="left:12%; top:42%; transform:scale(.78)">
+        <div class="head"></div><div class="torso"></div><div class="legs"></div>
+      </div>
+      <div class="person customer" style="right:20%; top:40%; transform:scale(.82)">
+        <div class="head"></div><div class="torso" style="background:#a7846a"></div><div class="legs"></div>
+      </div>
+    </section>
+
+    <section class="scene s7">
+      <div class="logoWrap">
+        <div class="logo">
+          <div>
+            <div class="ring"></div>
+            <div class="brand">FixNow</div>
+            <div class="tag">Reliable Help, Right at Your Door</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grain"></div>
+  </div>
+</body>
+</html>
